@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>疼痛自我效能問卷 (PSEQ)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #9c27b0;
+            --primary-dark: #7b1fa2;
+            --secondary: #673ab7;
+            --secondary-dark: #512da8;
+            --accent: #ff9800;
+            --danger: #f44336;
+            --danger-dark: #d32f2f;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --gray: #6c757d;
+            --border: #dee2e6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3f2fd 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 10px;
+            padding-bottom: 20px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .patient-info {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .patient-info h3 {
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .info-item input, .info-item select {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        .optional-field {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 3px;
+        }
+
+        .progress-container {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary) 0%, var(--primary) 100%);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .question-block {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-label {
+            display: block;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+            line-height: 1.5;
+        }
+
+        .question-number {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            line-height: 32px;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .choices {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .choice {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 10px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-user-select: none;
+            user-select: none;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .choice:hover, .choice:active {
+            background: #f3e5f5;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .choice.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(156, 39, 176, 0.3);
+        }
+
+        .choice input {
+            display: none;
+        }
+
+        .choice-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .choice-label {
+            font-size: 0.8rem;
+            line-height: 1.2;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-tertiary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .result-container {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid var(--secondary);
+        }
+
+        .score-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+
+        .score-info {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .score-interpretation {
+            font-size: 1.1rem;
+            color: var(--dark);
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 5px solid #c62828;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 5px solid #2e7d32;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .save-status {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        .instruction-box {
+            background: #fff8e1;
+            border-left: 5px solid #ff9800;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .instruction-box h4 {
+            color: #ff9800;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* iPad specific optimizations */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                max-width: 900px;
+            }
+            
+            .buttons {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+            }
+            
+            .choice {
+                min-width: 80px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .choices {
+                justify-content: flex-start;
+            }
+            
+            .choice {
+                flex: 1;
+                min-width: 60px;
+                padding: 12px 5px;
+            }
+            
+            .choice-value {
+                font-size: 1.3rem;
+            }
+            
+            .choice-label {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Prevent zoom on input focus for iOS */
+        @media screen and (max-width: 767px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-heartbeat"></i> 疼痛自我效能問卷 (PSEQ)</h1>
+            <p>評估你在有疼痛的情況下，對自己能夠完成各項活動的信心程度</p>
+        </div>
+        
+        <div class="content">
+            <div class="instruction-box">
+                <h4><i class="fas fa-info-circle"></i> 填寫說明</h4>
+                <p>即使有痛楚，請評估你現在有幾多信心能夠做到以下的事情。請你在量表上，選出適當的答案。
+                <p>請記住，這問卷不是問你有没有做過那些事情，而是即使痛楚，你現在有幾多信心能夠做到以下的事情。</p>
+                <p><strong>0分 - 完全沒有信心</strong> | <strong>6分 - 非常有信心</strong></p>
+            </div>
+
+            <div class="patient-info">
+                <h3><i class="fas fa-user-circle"></i> 患者基本信息 <span style="font-size: 0.8rem; font-weight: normal;">(選填)</span></h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label for="patient-name">姓名</label>
+                        <input type="text" id="patient-name" placeholder="患者姓名">
+                        <div class="optional-field">選填</div>
+                    </div>
+                    <div class="info-item">
+                        <label for="patient-id">病歷號/ID</label>
+                        <input type="text" id="patient-id" placeholder="病歷號碼">
+                        <div class="optional-field">選填</div>
+                    </div>
+                    <div class="info-item">
+                        <label for="patient-age">年齡</label>
+                        <input type="number" id="patient-age" placeholder="年齡" min="1" max="120">
+                        <div class="optional-field">選填</div>
+                    </div>
+                    <div class="info-item">
+                        <label for="patient-gender">性別</label>
+                        <select id="patient-gender">
+                            <option value="">請選擇</option>
+                            <option value="male">男性</option>
+                            <option value="female">女性</option>
+                            <option value="other">其他</option>
+                        </select>
+                        <div class="optional-field">選填</div>
+                    </div>
+                    <div class="info-item">
+                        <label for="assessment-date">評估日期</label>
+                        <input type="date" id="assessment-date">
+                        <div class="optional-field">選填</div>
+                    </div>
+                    <div class="info-item">
+                        <label for="assessor-name">治療師</label>
+                        <input type="text" id="assessor-name" placeholder="評估者姓名">
+                        <div class="optional-field">選填</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span>完成進度</span>
+                    <span id="progress-text">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-bar"></div>
+                </div>
+            </div>
+            
+            <form id="pseq-form">
+                <div class="questions-container">
+                    <!-- 問題1 -->
+                    <div class="question-block" data-question="1">
+                        <label class="question-label">
+                            <span class="question-number">1</span>
+                            即使痛楚，我仍能享受日常生活中的事物。
+                        </label>
+                        <div class="choices">
+                            <label class="choice" data-value="0">
+                                <input type="radio" name="Q1" value="0">
+                                <div class="choice-value">0</div>
+                                <div class="choice-label">完全沒有信心</div>
+                            </label>
+                            <label class="choice" data-value="1">
+                                <input type="radio" name="Q1" value="1">
+                                <div class="choice-value">1</div>
+                            </label>
+                            <label class="choice" data-value="2">
+                                <input type="radio" name="Q1" value="2">
+                                <div class="choice-value">2</div>
+                            </label>
+                            <label class="choice" data-value="3">
+                                <input type="radio" name="Q1" value="3">
+                                <div class="choice-value">3</div>
+                            </label>
+                            <label class="choice" data-value="4">
+                                <input type="radio" name="Q1" value="4">
+                                <div class="choice-value">4</div>
+                            </label>
+                            <label class="choice" data-value="5">
+                                <input type="radio" name="Q1" value="5">
+                                <div class="choice-value">5</div>
+                            </label>
+                            <label class="choice" data-value="6">
+                                <input type="radio" name="Q1" value="6">
+                                <div class="choice-value">6</div>
+                                <div class="choice-label">非常有信心</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題2 -->
+                    <div class="question-block" data-question="2">
+                        <label class="question-label">
+                            <span class="question-number">2</span>
+                            即使痛楚，我仍能做大部份的家務。（如打掃、洗碗碟等）
+                        </label>
+                        <div class="choices">
+                            <label class="choice" data-value="0">
+                                <input type="radio" name="Q2" value="0">
+                                <div class="choice-value">0</div>
+                                <div class="choice-label">完全沒有信心</div>
+                            </label>
+                            <label class="choice" data-value="1">
+                                <input type="radio" name="Q2" value="1">
+                                <div class="choice-value">1</div>
+                            </label>
+                            <label class="choice" data-value="2">
+                                <input type="radio" name="Q2" value="2">
+                                <div class="choice-value">2</div>
+                            </label>
+                            <label class="choice" data-value="3">
+                                <input type="radio" name="Q2" value="3">
+                                <div class="choice-value">3</div>
+                            </label>
+                            <label class="choice" data-value="4">
+                                <input type="radio" name="Q2" value="4">
+                                <div class="choice-value">4</div>
+                            </label>
+                            <label class="choice" data-value="5">
+                                <input type="radio" name="Q2" value="5">
+                                <div class="choice-value">5</div>
+                            </label>
+                            <label class="choice" data-value="6">
+                                <input type="radio" name="Q2" value="6">
+                                <div class="choice-value">6</div>
+                                <div class="choice-label">非常有信心</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題3 -->
+                    <div class="question-block" data-question="3">
+                        <label class="question-label">
+                            <span class="question-number">3</span>
+                            即使痛楚，我仍能與我的朋友或家人如常交往。
+                        </label>
+                        <div class="choices">
+                            <label class="choice" data-value="0">
+                                <input type="radio" name="Q3" value="0">
+                                <div class="choice-value">0</div>
+                                <div class="choice-label">完全沒有信心</div>
+                            </label>
+                            <label class="choice" data-value="1">
+                                <input type="radio" name="Q3" value="1">
+                                <div class="choice-value">1</div>
+                            </label>
+                            <label class="choice" data-value="2">
+                                <input type="radio" name="Q3" value="2">
+                                <div class="choice-value">2</div>
+                            </label>
+                            <label class="choice" data-value="3">
+                                <input type="radio" name="Q3" value="3">
+                                <div class="choice-value">3</div>
+                            </label>
+                            <label class="choice" data-value="4">
+                                <input type="radio" name="Q3" value="4">
+                                <div class="choice-value">4</div>
+                            </label>
+                            <label class="choice" data-value="5">
+                                <input type="radio" name="Q3" value="5">
+                                <div class="choice-value">5</div>
+                            </label>
+                            <label class="choice" data-value="6">
+                                <input type="radio" name="Q3" value="6">
+                                <div class="choice-value">6</div>
+                                <div class="choice-label">非常有信心</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題4 -->
+                    <div class="question-block" data-question="4">
+                        <label class="question-label">
+                            <span class="question-number">4</span>
+                            在大多數情況下，我都能應付我的痛楚。
+                        </label>
+                        <div class="choices">
+                            <label class="choice" data-value="0">
+                                <input type="radio" name="Q4" value="0">
+                                <div class="choice-value">0</div>
+                                <div class="choice-label">完全沒有信心</div>
+                            </label>
+                            <label class="choice" data-value="1">
+                                <input type="radio" name="Q4" value="1">
+                                <div class="choice-value">1</div>
+                            </label>
+                            <label class="choice" data-value="2">
+                                <input type="radio" name="Q4" value="2">
+                                <div class="choice-value">2</div>
+                            </label>
+                            <label class="choice" data-value="3">
+                                <input type="radio" name="Q4" value="3">
+                                <div class="choice-value">3</div>
+                            </label>
+                            <label class="choice" data-value="4">
+                                <input type="radio" name="Q4" value="4">
+                                <div class="choice-value">4</div>
+                            </label>
+                            <label class="choice" data-value="5">
+                                <input type="radio" name="Q4" value="5">
+                                <div class="choice-value">5</div>
+                            </label>
+                            <label class="choice" data-value="6">
+                                <input type="radio" name="Q4" value="6">
+                                <div class="choice-value">6</div>
+                                <div class="choice-label">非常有信心</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題5 -->
+                    <div class="question-block" data-question="5">
+                        <label class="question-label">
+                            <span class="question-number">5</span>
+                            即使痛楚，我仍能做一些工作。(「工作」包括家務、有薪金或無薪金的工作)
+                        </label>
+                        <div class="choices">
+                            <label class="choice" data-value="0">
+                                <input type="radio" name="Q5" value="0">
+                                <div class="choice-value">0</div>
+                                <div class="choice-label">完全沒有信心</div>
+                            </label>
+                            <label class="choice" data-value="1">
+                                <input type="radio" name="Q5" value="1">
+                                <div class="choice-value">1</div>
+                            </label>
+                            <label class="choice" data-value="2">
+                                <input type="radio" name="Q5" value="2">
+                                <div class="choice-value">2</div>
+                            </label>
+                            <label class="choice" data-value="3">
+                                <input type="radio" name="Q5" value="3">
+                                <div class="choice-value">3</div>
+                            </label>
+                            <label class="choice" data-value="4">
+                                <input type="radio" name="Q5" value="4">
+                                <div class="choice-value">4</div>
+                            </label>
+                            <label class="choice" data-value="5">
+                                <input type="radio" name="Q5" value="5">
+                                <div class="choice-value">5</div>
+                            </label>
+                            <label class="choice" data-value="6">
+                                <input type="radio" name="Q5" value="6">
+                                <div class="choice-value">6</div>
+                                <div class="choice-label">非常有信心</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題6 -->
+                    <div class="question-block" data-question="6">
+                        <label class="question-label">
+                            <span class="question-number">6</span>
+                            即使痛楚，我仍能做很多我享受做的事情。(如我的興趣及娛樂活動)
+                        </label>
+                        <div class="choices">
+                            <label class="choice" data-value="0">
+                                <input type="radio" name="Q6" value="0">
+                                <div class="choice-value">0</div>
+                                <div class="choice-label">完全沒有信心</div>
+                            </label>
+                            <label class="choice" data-value="1">
+                                <input type="radio" name="Q6" value="1">
+                                <div class="choice-value">1</div>
+                            </label>
+                            <label class="choice" data-value="2">
+                                <input type="radio" name="Q6" value="2">
+                                <div class="choice-value">2</div>
+                            </label>
+                            <label class="choice" data-value="3">
+                                <input type="radio" name="Q6" value="3">
+                                <div class="choice-value">3</div>
+                            </label>
+                            <label class="choice" data-value="4">
+                                <input type="radio" name="Q6" value="4">
+                                <div class="choice-value">4</div>
+                            </label>
+                            <label class="choice" data-value="5">
+                                <input type="radio" name="Q6" value="5">
+                                <div class="choice-value">5</div>
+                            </label>
+                            <label class="choice" data-value="6">
+                                <input type="radio" name="Q6" value="6">
+                                <div class="choice-value">6</div>
+                                <div class="choice-label">非常有信心</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題7 -->
+                    <div class="question-block" data-question="7">
+                        <label class="question-label">
+                            <span class="question-number">7</span>
+                            不用藥物，我仍能應付我的痛楚。
+                        </label>
+                        <div class="choices">
+                            <label class="choice" data-value="0">
+                                <input type="radio" name="Q7" value="0">
+                                <div class="choice-value">0</div>
+                                <div class="choice-label">完全沒有信心</div>
+                            </label>
+                            <label class="choice" data-value="1">
+                                <input type="radio" name="Q7" value="1">
+                                <div class="choice-value">1</div>
+                            </label>
+                            <label class="choice" data-value="2">
+                                <input type="radio" name="Q7" value="2">
+                                <div class="choice-value">2</div>
+                            </label>
+                            <label class="choice" data-value="3">
+                                <input type="radio" name="Q7" value="3">
+                                <div class="choice-value">3</div>
+                            </label>
+                            <label class="choice" data-value="4">
+                                <input type="radio" name="Q7" value="4">
+                                <div class="choice-value">4</div>
+                            </label>
+                            <label class="choice" data-value="5">
+                                <input type="radio" name="Q7" value="5">
+                                <div class="choice-value">5</div>
+                            </label>
+                            <label class="choice" data-value="6">
+                                <input type="radio" name="Q7" value="6">
+                                <div class="choice-value">6</div>
+                                <div class="choice-label">非常有信心</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題8 -->
+                    <div class="question-block" data-question="8">
+                        <label class="question-label">
+                            <span class="question-number">8</span>
+                            即使痛楚，我仍能完成我生命中大部份的目標。
+                        </label>
+                        <div class="choices">
+                            <label class="choice" data-value="0">
+                                <input type="radio" name="Q8" value="0">
+                                <div class="choice-value">0</div>
+                                <div class="choice-label">完全沒有信心</div>
+                            </label>
+                            <label class="choice" data-value="1">
+                                <input type="radio" name="Q8" value="1">
+                                <div class="choice-value">1</div>
+                            </label>
+                            <label class="choice" data-value="2">
+                                <input type="radio" name="Q8" value="2">
+                                <div class="choice-value">2</div>
+                            </label>
+                            <label class="choice" data-value="3">
+                                <input type="radio" name="Q8" value="3">
+                                <div class="choice-value">3</div>
+                            </label>
+                            <label class="choice" data-value="4">
+                                <input type="radio" name="Q8" value="4">
+                                <div class="choice-value">4</div>
+                            </label>
+                            <label class="choice" data-value="5">
+                                <input type="radio" name="Q8" value="5">
+                                <div class="choice-value">5</div>
+                            </label>
+                            <label class="choice" data-value="6">
+                                <input type="radio" name="Q8" value="6">
+                                <div class="choice-value">6</div>
+                                <div class="choice-label">非常有信心</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題9 -->
+                    <div class="question-block" data-question="9">
+                        <label class="question-label">
+                            <span class="question-number">9</span>
+                            即使痛楚，我能過一個正常的生活。
+                        </label>
+                        <div class="choices">
+                            <label class="choice" data-value="0">
+                                <input type="radio" name="Q9" value="0">
+                                <div class="choice-value">0</div>
+                                <div class="choice-label">完全沒有信心</div>
+                            </label>
+                            <label class="choice" data-value="1">
+                                <input type="radio" name="Q9" value="1">
+                                <div class="choice-value">1</div>
+                            </label>
+                            <label class="choice" data-value="2">
+                                <input type="radio" name="Q9" value="2">
+                                <div class="choice-value">2</div>
+                            </label>
+                            <label class="choice" data-value="3">
+                                <input type="radio" name="Q9" value="3">
+                                <div class="choice-value">3</div>
+                            </label>
+                            <label class="choice" data-value="4">
+                                <input type="radio" name="Q9" value="4">
+                                <div class="choice-value">4</div>
+                            </label>
+                            <label class="choice" data-value="5">
+                                <input type="radio" name="Q9" value="5">
+                                <div class="choice-value">5</div>
+                            </label>
+                            <label class="choice" data-value="6">
+                                <input type="radio" name="Q9" value="6">
+                                <div class="choice-value">6</div>
+                                <div class="choice-label">非常有信心</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題10 -->
+                    <div class="question-block" data-question="10">
+                        <label class="question-label">
+                            <span class="question-number">10</span>
+                            即使痛楚，我能漸漸變得更加活躍。
+                        </label>
+                        <div class="choices">
+                            <label class="choice" data-value="0">
+                                <input type="radio" name="Q10" value="0">
+                                <div class="choice-value">0</div>
+                                <div class="choice-label">完全沒有信心</div>
+                            </label>
+                            <label class="choice" data-value="1">
+                                <input type="radio" name="Q10" value="1">
+                                <div class="choice-value">1</div>
+                            </label>
+                            <label class="choice" data-value="2">
+                                <input type="radio" name="Q10" value="2">
+                                <div class="choice-value">2</div>
+                            </label>
+                            <label class="choice" data-value="3">
+                                <input type="radio" name="Q10" value="3">
+                                <div class="choice-value">3</div>
+                            </label>
+                            <label class="choice" data-value="4">
+                                <input type="radio" name="Q10" value="4">
+                                <div class="choice-value">4</div>
+                            </label>
+                            <label class="choice" data-value="5">
+                                <input type="radio" name="Q10" value="5">
+                                <div class="choice-value">5</div>
+                            </label>
+                            <label class="choice" data-value="6">
+                                <input type="radio" name="Q10" value="6">
+                                <div class="choice-value">6</div>
+                                <div class="choice-label">非常有信心</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button type="button" id="save-btn" class="btn btn-tertiary">
+                        <i class="fas fa-save"></i> 暫存資料
+                    </button>
+                    <button type="button" id="clear-btn" class="btn btn-danger">
+                        <i class="fas fa-trash-alt"></i> 清除全部
+                    </button>
+                    <button type="button" id="calculate-btn" class="btn btn-primary">
+                        <i class="fas fa-calculator"></i> 計算分數
+                    </button>
+                    <button type="button" id="pdf-btn" class="btn btn-secondary">
+                        <i class="fas fa-file-pdf"></i> 下載 PDF
+                    </button>
+                </div>
+                
+                <div class="save-status" id="save-status"></div>
+                
+                <div id="message" class="message" style="display: none;"></div>
+            </form>
+            
+            <div id="result-container" class="result-container" style="display: none;">
+                <h2><i class="fas fa-chart-line"></i> 評估結果</h2>
+                <div class="score-display">
+                    <span>PSEQ 總分: </span>
+                    <span id="score-display">0</span>
+                    <span>/60</span>
+                </div>
+                <div class="score-interpretation" id="score-interpretation"></div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>疼痛自我效能問卷 (PSEQ) &copy; 2026 | 分數範圍: 0-60分，分數越高表示疼痛自我效能越高</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('pseq-form');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const pdfBtn = document.getElementById('pdf-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const saveStatusEl = document.getElementById('save-status');
+            const messageEl = document.getElementById('message');
+            const resultContainer = document.getElementById('result-container');
+            const scoreDisplay = document.getElementById('score-display');
+            const scoreInterpretation = document.getElementById('score-interpretation');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            
+            // 問題數量
+            const totalQuestions = 10;
+            
+            // 問題列表 - 保持中文用於界面顯示
+            const questions = [
+                { id: 'Q1', text: '即使痛楚，我仍能享受日常生活中的事物。' },
+                { id: 'Q2', text: '即使痛楚，我仍能做大部份的家務。（如打掃、洗碗碟等）' },
+                { id: 'Q3', text: '即使痛楚，我仍能與我的朋友或家人如常交往。' },
+                { id: 'Q4', text: '在大多數情況下，我都能應付我的痛楚。' },
+                { id: 'Q5', text: '即使痛楚，我仍能做一些工作。(「工作」包括家務、有薪金或無薪金的工作)' },
+                { id: 'Q6', text: '即使痛楚，我仍能做很多我享受做的事情。(如我的興趣及娛樂活動)' },
+                { id: 'Q7', text: '不用藥物，我仍能應付我的痛楚。' },
+                { id: 'Q8', text: '即使痛楚，我仍能完成我生命中大部份的目標。' },
+                { id: 'Q9', text: '即使痛楚，我能過一個正常的生活。' },
+                { id: 'Q10', text: '即使痛楚，我能漸漸變得更加活躍。' }
+            ];
+            
+            // 英文問題列表 - 用於PDF生成
+            const questionsEnglish = [
+                { id: 'Q1', text: 'I can enjoy things, despite the pain.' },
+                { id: 'Q2', text: 'I can do most of the household chores (e.g., tidying, washing up), despite the pain.' },
+                { id: 'Q3', text: 'I can socialize with my friends or family members as often as I used to do, despite the pain.' },
+                { id: 'Q4', text: 'I can cope with my pain in most situations.' },
+                { id: 'Q5', text: 'I can do some form of work, despite the pain. ("work" includes housework, paid and unpaid work)' },
+                { id: 'Q6', text: 'I can do things I enjoy doing (e.g., my hobbies, leisure activities), despite the pain.' },
+                { id: 'Q7', text: 'I can cope with my pain without medication.' },
+                { id: 'Q8', text: 'I can still accomplish most of my goals in life, despite the pain.' },
+                { id: 'Q9', text: 'I can live a normal lifestyle, despite the pain.' },
+                { id: 'Q10', text: 'I can gradually become more active, despite the pain.' }
+            ];
+            
+            // 初始化問題進度
+            updateProgress();
+            
+            // 從本地存儲加載數據
+            loadSavedData();
+
+            // 為每個選擇按鈕添加事件監聽器
+            document.querySelectorAll('.choice').forEach(choice => {
+                choice.addEventListener('click', function() {
+                    const radio = this.querySelector('input[type="radio"]');
+                    radio.checked = true;
+                    
+                    // 更新視覺選擇狀態
+                    document.querySelectorAll('.choice').forEach(c => {
+                        c.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    
+                    updateProgress();
+                    saveToLocalStorage();
+                });
+            });
+            
+            // 為患者信息添加事件監聽器
+            document.querySelectorAll('.patient-info input, .patient-info select').forEach(input => {
+                input.addEventListener('change', function() {
+                    saveToLocalStorage();
+                });
+            });
+            
+            // 計算分數按鈕
+            calculateBtn.addEventListener('click', function() {
+                calculateScore();
+            });
+            
+            // 生成PDF按鈕
+            pdfBtn.addEventListener('click', function() {
+                generatePDF();
+            });
+            
+            // 暫存資料按鈕
+            saveBtn.addEventListener('click', function() {
+                saveToLocalStorage(true);
+            });
+            
+            // 清除全部按鈕
+            clearBtn.addEventListener('click', function() {
+                clearForm();
+            });
+
+            // 更新進度條
+            function updateProgress() {
+                let answered = 0;
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (selected) {
+                        answered++;
+                    }
+                });
+                
+                const progress = (answered / totalQuestions) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `${Math.round(progress)}%`;
+                
+                // 更新選擇的視覺狀態
+                document.querySelectorAll('.choice').forEach(choice => {
+                    const radio = choice.querySelector('input[type="radio"]');
+                    if (radio.checked) {
+                        choice.classList.add('selected');
+                    } else {
+                        choice.classList.remove('selected');
+                    }
+                });
+            }
+            
+            // 計算分數
+            function calculateScore() {
+                let totalScore = 0;
+                
+                // 檢查是否所有問題都已回答
+                let allAnswered = true;
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (!selected) {
+                        allAnswered = false;
+                    }
+                });
+                
+                if (!allAnswered) {
+                    showMessage('請回答所有問題後再計算分數', 'error');
+                    return;
+                }
+                
+                // 計算總分
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (selected) {
+                        totalScore += parseInt(selected.value);
+                    }
+                });
+                
+                // 顯示結果
+                scoreDisplay.textContent = totalScore;
+                
+                // 顯示分數解釋（保持中文）
+                let interpretation = '';
+                if (totalScore >= 51) {
+                    interpretation = '疼痛自我效能非常高。您對在有疼痛的情況下完成各項活動非常有信心。';
+                } else if (totalScore >= 41) {
+                    interpretation = '疼痛自我效能高。您對在有疼痛的情況下完成各項活動有較高信心。';
+                } else if (totalScore >= 31) {
+                    interpretation = '疼痛自我效能中等。您對在有疼痛的情況下完成各項活動有中等程度的信心。';
+                } else if (totalScore >= 21) {
+                    interpretation = '疼痛自我效能偏低。您對在有疼痛的情況下完成各項活動的信心較低。';
+                } else if (totalScore >= 11) {
+                    interpretation = '疼痛自我效能低。您對在有疼痛的情況下完成各項活動的信心很低。';
+                } else {
+                    interpretation = '疼痛自我效能非常低。您對在有疼痛的情況下完成各項活動幾乎沒有信心。';
+                }
+                
+                scoreInterpretation.textContent = interpretation;
+                resultContainer.style.display = 'block';
+                
+                // 滾動到結果區域
+                resultContainer.scrollIntoView({ behavior: 'smooth' });
+                
+                showMessage('分數計算完成！', 'success');
+            }
+
+            // 保存到本地存儲
+            function saveToLocalStorage(showMessage = false) {
+                const formData = {
+                    patient: {},
+                    answers: {}
+                };
+                
+                // 保存患者信息
+                formData.patient.name = document.getElementById('patient-name').value;
+                formData.patient.id = document.getElementById('patient-id').value;
+                formData.patient.age = document.getElementById('patient-age').value;
+                formData.patient.gender = document.getElementById('patient-gender').value;
+                formData.patient.date = document.getElementById('assessment-date').value;
+                formData.patient.assessor = document.getElementById('assessor-name').value;
+                
+                // 保存答案
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (selected) {
+                        formData.answers[name] = selected.value;
+                    }
+                });
+                
+                localStorage.setItem('pseqFormData', JSON.stringify(formData));
+                
+                if (showMessage) {
+                    saveStatusEl.textContent = '資料已暫存 (' + new Date().toLocaleTimeString() + ')';
+                    setTimeout(() => {
+                        saveStatusEl.textContent = '';
+                    }, 3000);
+                }
+            }
+            
+            // 從本地存儲加載數據
+            function loadSavedData() {
+                const savedData = localStorage.getItem('pseqFormData');
+                if (savedData) {
+                    const formData = JSON.parse(savedData);
+                    
+                    // 加載患者信息
+                    if (formData.patient) {
+                        document.getElementById('patient-name').value = formData.patient.name || '';
+                        document.getElementById('patient-id').value = formData.patient.id || '';
+                        document.getElementById('patient-age').value = formData.patient.age || '';
+                        document.getElementById('patient-gender').value = formData.patient.gender || '';
+                        document.getElementById('assessment-date').value = formData.patient.date || '';
+                        document.getElementById('assessor-name').value = formData.patient.assessor || '';
+                    }
+                    
+                    // 加載答案
+                    if (formData.answers) {
+                        for (const [name, value] of Object.entries(formData.answers)) {
+                            const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+                            if (radio) {
+                                radio.checked = true;
+                            }
+                        }
+                    }
+                    
+                    updateProgress();
+                    saveStatusEl.textContent = '已加載暫存資料';
+                    setTimeout(() => {
+                        saveStatusEl.textContent = '';
+                    }, 3000);
+                }
+            }
+
+            // 清除表單
+            function clearForm() {
+                if (confirm('確定要清除所有資料嗎？')) {
+                    // 清除患者信息
+                    document.getElementById('patient-name').value = '';
+                    document.getElementById('patient-id').value = '';
+                    document.getElementById('patient-age').value = '';
+                    document.getElementById('patient-gender').value = '';
+                    document.getElementById('assessment-date').value = '';
+                    document.getElementById('assessor-name').value = '';
+                    
+                    // 清除答案
+                    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                        radio.checked = false;
+                    });
+                    
+                    // 清除視覺選擇狀態
+                    document.querySelectorAll('.choice').forEach(choice => {
+                        choice.classList.remove('selected');
+                    });
+                    
+                    // 隱藏結果
+                    resultContainer.style.display = 'none';
+                    
+                    // 更新進度
+                    updateProgress();
+                    
+                    // 清除本地存儲
+                    localStorage.removeItem('pseqFormData');
+                    
+                    showMessage('表單已清除', 'success');
+                }
+            }
+            
+            // 顯示消息
+            function showMessage(message, type) {
+                messageEl.textContent = message;
+                messageEl.className = 'message ' + type;
+                messageEl.style.display = 'block';
+                
+                // 5秒後隱藏消息
+                setTimeout(() => {
+                    messageEl.style.display = 'none';
+                }, 5000);
+            }
+
+            // 生成PDF（全部使用英文）
+            function generatePDF() {
+                // 檢查是否所有問題都已回答
+                let allAnswered = true;
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (!selected) {
+                        allAnswered = false;
+                    }
+                });
+                
+                if (!allAnswered) {
+                    showMessage('請回答所有問題後再生成PDF', 'error');
+                    return;
+                }
+                
+                // 使用jsPDF生成PDF
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // 設置標題（英文）
+                doc.setFontSize(16);
+                doc.setTextColor(40, 40, 40);
+                doc.text("Pain Self-Efficacy Questionnaire (PSEQ) Assessment Report", 105, 15, { align: "center" });
+                
+                // 添加日期
+                const now = new Date();
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                doc.text(`Generated: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`, 105, 22, { align: "center" });
+                
+                // 添加水平線
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, 25, 190, 25);
+                
+                // 設置初始Y位置
+                let yPosition = 35;
+                
+                // 添加患者信息（英文）
+                doc.setFontSize(12);
+                doc.setTextColor(40, 40, 40);
+                doc.text("Patient Information", 20, yPosition);
+                yPosition += 8;
+                
+                doc.setFontSize(10);
+                const patientName = document.getElementById('patient-name').value || 'Not provided';
+                const patientId = document.getElementById('patient-id').value || 'Not provided';
+                const patientAge = document.getElementById('patient-age').value || 'Not provided';
+                const patientGender = document.getElementById('patient-gender').value || 'Not provided';
+                const assessmentDate = document.getElementById('assessment-date').value || 'Not provided';
+                const assessorName = document.getElementById('assessor-name').value || 'Not provided';
+                
+                // 轉換性別為英文
+                let genderEnglish = patientGender;
+                if (patientGender === '男性') genderEnglish = 'Male';
+                else if (patientGender === '女性') genderEnglish = 'Female';
+                else if (patientGender === '其他') genderEnglish = 'Other';
+                
+                doc.text(`Name: ${patientName}`, 20, yPosition);
+                doc.text(`Medical Record No.: ${patientId}`, 100, yPosition);
+                yPosition += 6;
+                
+                doc.text(`Age: ${patientAge}`, 20, yPosition);
+                doc.text(`Gender: ${genderEnglish}`, 100, yPosition);
+                yPosition += 6;
+                
+                doc.text(`Assessment Date: ${assessmentDate}`, 20, yPosition);
+                doc.text(`Assessor: ${assessorName}`, 100, yPosition);
+                yPosition += 12;
+
+                // 添加問題和答案（英文）
+                doc.setFontSize(12);
+                doc.setTextColor(40, 40, 40);
+                doc.text("Assessment Results", 20, yPosition);
+                yPosition += 8;
+                
+                doc.setFontSize(10);
+                
+                // 準備表格數據（英文）
+                const tableData = [];
+                
+                // 獲取所有問題的答案
+                questionsEnglish.forEach((question, index) => {
+                    const selected = document.querySelector(`input[name="${question.id}"]:checked`);
+                    if (selected) {
+                        const answerValue = parseInt(selected.value);
+                        const answerText = answerValue === 0 ? '0 (Not at all confident)' : 
+                                          answerValue === 6 ? '6 (Very confident)' : 
+                                          `${answerValue}`;
+                        
+                        tableData.push([
+                            (index + 1).toString(),
+                            question.text,
+                            answerText
+                        ]);
+                    }
+                });
+                
+                // 添加表格
+                doc.autoTable({
+                    startY: yPosition,
+                    head: [['No.', 'Question', 'Score']],
+                    body: tableData,
+                    theme: 'grid',
+                    headStyles: {
+                        fillColor: [156, 39, 176],
+                        textColor: [255, 255, 255],
+                        fontStyle: 'bold'
+                    },
+                    styles: {
+                        fontSize: 9,
+                        cellPadding: 3,
+                        overflow: 'linebreak'
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 15 },
+                        1: { cellWidth: 120 },
+                        2: { cellWidth: 30 }
+                    },
+                    margin: { left: 20, right: 20 }
+                });
+                
+                // 更新Y位置
+                yPosition = doc.lastAutoTable.finalY + 10;
+
+                // 添加分數
+                const totalScore = calculateTotalScore();
+                
+                doc.setFontSize(12);
+                doc.setTextColor(40, 40, 40);
+                doc.text("Score Summary", 20, yPosition);
+                yPosition += 8;
+                
+                doc.setFontSize(11);
+                doc.text(`PSEQ Total Score: ${totalScore} / 60`, 20, yPosition);
+                yPosition += 7;
+                
+                // 添加分數解釋（英文）
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                let interpretation = '';
+                
+                if (totalScore >= 51) {
+                    interpretation = 'Very high pain self-efficacy';
+                } else if (totalScore >= 41) {
+                    interpretation = 'High pain self-efficacy';
+                } else if (totalScore >= 31) {
+                    interpretation = 'Moderate pain self-efficacy';
+                } else if (totalScore >= 21) {
+                    interpretation = 'Low pain self-efficacy';
+                } else if (totalScore >= 11) {
+                    interpretation = 'Very low pain self-efficacy';
+                } else {
+                    interpretation = 'Extremely low pain self-efficacy';
+                }
+                
+                doc.text(`Interpretation: ${interpretation}`, 20, yPosition);
+                yPosition += 10;
+                
+                // 添加評分說明
+                doc.setFontSize(9);
+                doc.setTextColor(80, 80, 80);
+                doc.text("Scoring Information:", 20, yPosition);
+                yPosition += 5;
+                doc.text("- Score range: 0-60 points", 25, yPosition);
+                yPosition += 4;
+                doc.text("- Higher scores indicate greater pain self-efficacy", 25, yPosition);
+                yPosition += 4;
+                doc.text("- 0 = Not at all confident, 6 = Very confident", 25, yPosition);
+                yPosition += 10;
+                
+                // 添加頁腳
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, 280, 190, 280);
+                doc.setFontSize(8);
+                doc.setTextColor(150, 150, 150);
+                doc.text("Pain Self-Efficacy Questionnaire (PSEQ) - Clinical Assessment Tool", 105, 285, { align: "center" });
+                doc.text("Page 1 of 1", 190, 285, { align: "right" });
+                
+                // 保存PDF
+                const patientNameForFile = patientName !== 'Not provided' ? patientName.replace(/[^a-zA-Z0-9]/g, '_') : 'Patient';
+                doc.save(`PSEQ_${patientNameForFile}_${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}.pdf`);
+                
+                showMessage('PDF已生成並開始下載', 'success');
+            }
+            
+            // 計算總分（用於PDF生成）
+            function calculateTotalScore() {
+                let totalScore = 0;
+                
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (selected) {
+                        totalScore += parseInt(selected.value);
+                    }
+                });
+                
+                return totalScore;
+            }
+        });
+    </script>
+</body>
+</html>
